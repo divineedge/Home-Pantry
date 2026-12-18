@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Food Inventory"
+description = "A household food inventory mobile app for personal use across multiple houses. Users sign in by email and share access with family members. Tracks items across multiple storage locations (pantry, fridge, freezer, storage room), records purchase and expiration dates, alerts on expiring or low-stock items, estimates how long stock will last based on usage history, and generates store-organized shopping lists."
+version = "1.0.0"
+id = "artifacts/mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 18115
+
+[services.development]
+run = "pnpm --filter @workspace/mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/mobile", "run", "serve" ]
+
+[services.env]
+PORT = "18115"
+BASE_PATH = "/"

@@ -1,0 +1,1508 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Food inventory API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: account
+  - name: houses
+  - name: locations
+  - name: stores
+  - name: items
+  - name: stock
+  - name: shopping
+  - name: alerts
+  - name: insights
+  - name: storage
+  - name: recipes
+  - name: admin
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /me:
+    get:
+      operationId: getMe
+      tags: [account]
+      summary: Current user and household
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+    patch:
+      operationId: updateMe
+      tags: [account]
+      summary: Update profile (username and privacy)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+  /household/members:
+    get:
+      operationId: listMembers
+      tags: [account]
+      summary: List household members and pending invites
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+  /household/invites:
+    post:
+      operationId: inviteMember
+      tags: [account]
+      summary: Invite another email to share this household
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInput"
+      responses:
+        "201":
+          description: Invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+  /household/invites/{id}:
+    delete:
+      operationId: removeMember
+      tags: [account]
+      summary: Remove a member or revoke an invite
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Removed
+  /houses:
+    get:
+      operationId: listHouses
+      tags: [houses]
+      responses:
+        "200":
+          description: Houses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/House"
+    post:
+      operationId: createHouse
+      tags: [houses]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HouseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/House"
+  /houses/{id}:
+    patch:
+      operationId: updateHouse
+      tags: [houses]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HouseInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/House"
+    delete:
+      operationId: deleteHouse
+      tags: [houses]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      parameters:
+        - name: houseId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StorageLocation"
+    post:
+      operationId: createLocation
+      tags: [locations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StorageLocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageLocation"
+  /locations/{id}:
+    patch:
+      operationId: updateLocation
+      tags: [locations]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StorageLocationInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageLocation"
+    delete:
+      operationId: deleteLocation
+      tags: [locations]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /stores:
+    get:
+      operationId: listStores
+      tags: [stores]
+      responses:
+        "200":
+          description: Stores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Store"
+    post:
+      operationId: createStore
+      tags: [stores]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+  /stores/{id}:
+    patch:
+      operationId: updateStore
+      tags: [stores]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+    delete:
+      operationId: deleteStore
+      tags: [stores]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /items:
+    get:
+      operationId: listItems
+      tags: [items]
+      responses:
+        "200":
+          description: Item catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Item"
+    post:
+      operationId: createItem
+      tags: [items]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+  /items/{id}:
+    patch:
+      operationId: updateItem
+      tags: [items]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+    delete:
+      operationId: deleteItem
+      tags: [items]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /stock:
+    get:
+      operationId: listStock
+      tags: [stock]
+      parameters:
+        - name: locationId
+          in: query
+          schema:
+            type: string
+        - name: houseId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Stock entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockEntry"
+    post:
+      operationId: addStock
+      tags: [stock]
+      summary: Record a purchase / add stock to a location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockEntry"
+  /stock/{id}:
+    patch:
+      operationId: updateStock
+      tags: [stock]
+      summary: Adjust quantity (consumption is inferred from decreases) or dates
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockUpdateInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockEntry"
+    delete:
+      operationId: deleteStock
+      tags: [stock]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /stock/{id}/transfer:
+    post:
+      operationId: transferStock
+      tags: [stock]
+      summary: Move some or all of a stock entry to another location (can be in another house)
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferInput"
+      responses:
+        "200":
+          description: Resulting entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockEntry"
+  /shopping-list:
+    get:
+      operationId: listShoppingList
+      tags: [shopping]
+      parameters:
+        - name: storeId
+          in: query
+          description: Filter by store; pass "none" for items with no store assigned
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shopping list entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShoppingListEntry"
+    post:
+      operationId: addShoppingListEntry
+      tags: [shopping]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShoppingListEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingListEntry"
+  /shopping-list/integrations:
+    get:
+      operationId: getShoppingIntegrations
+      tags: [shopping]
+      summary: Report grocery integration setup and availability
+      responses:
+        "200":
+          description: Grocery integration statuses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingIntegrationStatuses"
+  /shopping-list/instacart:
+    post:
+      operationId: createInstacartShoppingList
+      tags: [shopping]
+      summary: Create an Instacart shoppable products link from unpurchased entries
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstacartShoppingListInput"
+      responses:
+        "200":
+          description: Link creation result or explicit setup/unavailable status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstacartShoppingListResponse"
+  /shopping-list/{id}:
+    patch:
+      operationId: updateShoppingListEntry
+      tags: [shopping]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShoppingListEntryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingListEntry"
+    delete:
+      operationId: deleteShoppingListEntry
+      tags: [shopping]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /shopping-list/generate:
+    post:
+      operationId: generateShoppingList
+      tags: [shopping]
+      summary: Auto-build shopping list entries from storage inventory, usage rates, low stock, and expiring items for the next month
+      responses:
+        "200":
+          description: Newly suggested entries (already saved to the list)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShoppingListEntry"
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: Expiring-soon, low-stock, and time-to-rebuy alerts
+      responses:
+        "200":
+          description: Alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+  /insights/summary:
+    get:
+      operationId: getSummary
+      tags: [insights]
+      summary: Dashboard summary with counts and per-item days-remaining estimates
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL to upload a recipe photo directly to storage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+  /recipes:
+    get:
+      operationId: listRecipes
+      tags: [recipes]
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [mine, shared, public]
+      responses:
+        "200":
+          description: Recipes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecipeSummary"
+    post:
+      operationId: createRecipe
+      tags: [recipes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+  /recipes/{id}:
+    get:
+      operationId: getRecipe
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: Recipe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+    patch:
+      operationId: updateRecipe
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+    delete:
+      operationId: deleteRecipe
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Deleted
+  /recipes/{id}/shares:
+    get:
+      operationId: listRecipeShares
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: People this recipe is shared with
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecipeShare"
+    post:
+      operationId: shareRecipe
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeShareInput"
+      responses:
+        "201":
+          description: Shared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipeShare"
+  /recipes/{id}/shares/{shareId}:
+    delete:
+      operationId: unshareRecipe
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+  /recipes/{id}/link:
+    post:
+      operationId: enableRecipeLink
+      tags: [recipes]
+      summary: Turn on the off-app share link (anyone with the link can view)
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: Recipe with shareUrl set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+    delete:
+      operationId: disableRecipeLink
+      tags: [recipes]
+      summary: Turn off the share link; old links stop working
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: Recipe with shareUrl cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+  /recipes/{id}/save:
+    post:
+      operationId: saveRecipeCopy
+      tags: [recipes]
+      summary: Save a private copy of a recipe you can view into your own recipes
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "201":
+          description: Your copy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+  /shared-recipes/{token}:
+    get:
+      operationId: getSharedRecipe
+      tags: [recipes]
+      summary: View a recipe by share link token (no sign-in required)
+      parameters:
+        - $ref: "#/components/parameters/TokenPath"
+      responses:
+        "200":
+          description: Recipe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+  /shared-recipes/{token}/save:
+    post:
+      operationId: saveSharedRecipe
+      tags: [recipes]
+      summary: Save a private copy of a link-shared recipe (sign-in required)
+      parameters:
+        - $ref: "#/components/parameters/TokenPath"
+      responses:
+        "201":
+          description: Your copy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+  /me/blocks:
+    get:
+      operationId: listBlockedUsers
+      tags: [account]
+      responses:
+        "200":
+          description: People you blocked
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlockedUser"
+  /me/blocks/{id}:
+    delete:
+      operationId: unblockUser
+      tags: [account]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Unblocked
+  /recipes/{id}/report:
+    post:
+      operationId: reportRecipe
+      tags: [recipes]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "204":
+          description: Reported
+  /recipes/{id}/block-author:
+    post:
+      operationId: blockRecipeAuthor
+      tags: [recipes]
+      summary: Block the person who posted this recipe
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Blocked
+  /recipes/{id}/shared-with-me:
+    delete:
+      operationId: leaveSharedRecipe
+      tags: [recipes]
+      summary: Remove a recipe someone shared with you from your list
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Removed
+  /admin/reports:
+    get:
+      operationId: listReportedRecipes
+      tags: [admin]
+      responses:
+        "200":
+          description: Recipes with open reports, or that are removed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportedRecipe"
+  /admin/recipes/{id}/remove:
+    post:
+      operationId: adminRemoveRecipe
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Removed
+  /admin/recipes/{id}/restore:
+    post:
+      operationId: adminRestoreRecipe
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Restored
+  /admin/recipes/{id}/dismiss-reports:
+    post:
+      operationId: adminDismissReports
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Reports dismissed
+  /admin/users/{id}/ban:
+    post:
+      operationId: adminBanUser
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Banned
+    delete:
+      operationId: adminUnbanUser
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Unbanned
+  /admin/moderators:
+    get:
+      operationId: listModerators
+      tags: [admin]
+      responses:
+        "200":
+          description: Current moderators (owner only)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Moderator"
+    post:
+      operationId: addModerator
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModeratorInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Moderator"
+  /admin/moderators/{id}:
+    delete:
+      operationId: removeModerator
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "204":
+          description: Removed
+components:
+  parameters:
+    TokenPath:
+      name: token
+      in: path
+      required: true
+      schema:
+        type: string
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    MeUpdate:
+      type: object
+      properties:
+        username:
+          type: [string, "null"]
+        discoverable:
+          type: boolean
+    Moderator:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+      required: [id, name, email]
+    ModeratorInput:
+      type: object
+      properties:
+        recipient:
+          type: string
+          description: "@username or the email of an existing account"
+      required: [recipient]
+    BlockedUser:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required: [id, name]
+    ReportInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          enum: [spam, offensive, unsafe, other]
+        details:
+          type: [string, "null"]
+      required: [reason]
+    ReportEntry:
+      type: object
+      properties:
+        reason:
+          type: string
+        details:
+          type: [string, "null"]
+        createdAt:
+          type: string
+      required: [reason, details, createdAt]
+    ReportedRecipe:
+      type: object
+      properties:
+        recipe:
+          $ref: "#/components/schemas/RecipeSummary"
+        authorId:
+          type: string
+        authorName:
+          type: string
+        authorBanned:
+          type: boolean
+        openReportCount:
+          type: number
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportEntry"
+      required: [recipe, authorId, authorName, authorBanned, openReportCount, reports]
+    UploadUrlRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: number
+        contentType:
+          type: string
+      required: [name, size, contentType]
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+      required: [uploadURL, objectPath]
+    RecipePhoto:
+      type: object
+      properties:
+        id:
+          type: string
+        objectPath:
+          type: string
+        url:
+          type: string
+          description: short-lived signed URL for displaying the photo
+      required: [id, objectPath, url]
+    RecipeSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: [string, "null"]
+        coverPhotoUrl:
+          type: [string, "null"]
+        authorName:
+          type: string
+        isOwner:
+          type: boolean
+        isPublic:
+          type: boolean
+        isHidden:
+          type: boolean
+          description: removed by moderators; only the owner (and admins) still see it
+        updatedAt:
+          type: string
+      required: [id, title, description, coverPhotoUrl, authorName, isOwner, isPublic, isHidden, updatedAt]
+    Recipe:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: [string, "null"]
+        ingredients:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            type: string
+        servings:
+          type: [number, "null"]
+        prepMinutes:
+          type: [number, "null"]
+        cookMinutes:
+          type: [number, "null"]
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipePhoto"
+        authorName:
+          type: string
+        isOwner:
+          type: boolean
+        isPublic:
+          type: boolean
+        shareUrl:
+          type: [string, "null"]
+          description: off-app link; only returned to the owner
+        appLink:
+          type: [string, "null"]
+          description: deep link that opens the recipe in the app; only returned to the owner
+        sharedWithCount:
+          type: number
+        isHidden:
+          type: boolean
+        isSharedWithMe:
+          type: boolean
+          description: someone shared it directly with the viewer (they can remove it from their list)
+        updatedAt:
+          type: string
+      required: [id, title, description, ingredients, steps, servings, prepMinutes, cookMinutes, photos, authorName, isOwner, isPublic, shareUrl, appLink, sharedWithCount, isHidden, isSharedWithMe, updatedAt]
+    RecipeInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: [string, "null"]
+        ingredients:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            type: string
+        servings:
+          type: [number, "null"]
+        prepMinutes:
+          type: [number, "null"]
+        cookMinutes:
+          type: [number, "null"]
+        photoPaths:
+          type: array
+          description: objectPaths from the upload endpoint, in display order
+          items:
+            type: string
+        isPublic:
+          type: boolean
+      required: [title, ingredients, steps, photoPaths, isPublic]
+    RecipeShare:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+          description: "@username, or the email address the owner typed"
+        kind:
+          type: string
+          enum: [username, email]
+        hasAccount:
+          type: boolean
+      required: [id, label, kind, hasAccount]
+    RecipeShareInput:
+      type: object
+      properties:
+        recipient:
+          type: string
+          description: "@username or email address"
+      required: [recipient]
+    InviteInput:
+      type: object
+      properties:
+        email:
+          type: string
+      required: [email]
+    StockUpdateInput:
+      type: object
+      properties:
+        quantity:
+          type: number
+        purchasedAt:
+          type: string
+        expiresAt:
+          type: [string, "null"]
+    TransferInput:
+      type: object
+      properties:
+        toLocationId:
+          type: string
+        quantity:
+          type: number
+      required: [toLocationId, quantity]
+    ShoppingListEntryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: number
+        storeId:
+          type: [string, "null"]
+        purchased:
+          type: boolean
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+    Me:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        householdId:
+          type: string
+        householdName:
+          type: string
+        username:
+          type: [string, "null"]
+        discoverable:
+          type: boolean
+        isAdmin:
+          type: boolean
+          description: owner or moderator (can open the moderation screen)
+        isOwner:
+          type: boolean
+          description: app owner (from ADMIN_EMAILS); can ban and manage moderators
+      required: [id, email, householdId, householdName, username, discoverable, isAdmin, isOwner]
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum: [active, invited]
+      required: [id, email, status]
+    House:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required: [id, name]
+    HouseInput:
+      type: object
+      properties:
+        name:
+          type: string
+      required: [name]
+    StorageLocation:
+      type: object
+      properties:
+        id:
+          type: string
+        houseId:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [storage, final]
+          description: storage locations get low-stock alerts; final locations get usage-based run-out estimates
+        lowStockThreshold:
+          type: [number, "null"]
+          description: alert when total quantity of any item in this storage location falls to or below this
+      required: [id, houseId, name, kind, lowStockThreshold]
+    StorageLocationInput:
+      type: object
+      properties:
+        houseId:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [storage, final]
+        lowStockThreshold:
+          type: [number, "null"]
+      required: [houseId, name, kind]
+    Store:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required: [id, name]
+    StoreInput:
+      type: object
+      properties:
+        name:
+          type: string
+      required: [name]
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: [string, "null"]
+        unit:
+          type: string
+          description: e.g. count, gallon, lb, box
+        defaultShelfLifeDays:
+          type: [number, "null"]
+          description: typical days until expiration (short for milk, long for canned goods)
+        preferredStoreId:
+          type: [string, "null"]
+        unitsPerCase:
+          type: [number, "null"]
+          description: units in one case for bulk purchases (e.g. Costco); null if not sold by the case
+        restockThreshold:
+          type: [number, "null"]
+          description: alert to restock when counted quantity (per alertScope) falls to this level or below
+        alertScope:
+          type: string
+          enum: [storage, all, off]
+          description: which locations count toward low-stock alerts for this item; "off" disables them
+      required: [id, name, category, unit, defaultShelfLifeDays, preferredStoreId, unitsPerCase, restockThreshold, alertScope]
+    ItemInput:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: [string, "null"]
+        unit:
+          type: string
+        defaultShelfLifeDays:
+          type: [number, "null"]
+        preferredStoreId:
+          type: [string, "null"]
+        unitsPerCase:
+          type: [number, "null"]
+        restockThreshold:
+          type: [number, "null"]
+        alertScope:
+          type: string
+          enum: [storage, all, off]
+      required: [name, unit]
+    StockEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        itemId:
+          type: string
+        itemName:
+          type: string
+        unit:
+          type: string
+        locationId:
+          type: string
+        locationName:
+          type: string
+        houseId:
+          type: string
+        quantity:
+          type: number
+        purchasedAt:
+          type: string
+        expiresAt:
+          type: [string, "null"]
+        daysUntilExpiry:
+          type: [number, "null"]
+      required: [id, itemId, itemName, unit, locationId, locationName, houseId, quantity, purchasedAt, expiresAt, daysUntilExpiry]
+    StockInput:
+      type: object
+      properties:
+        itemId:
+          type: string
+        locationId:
+          type: string
+        quantity:
+          type: number
+        purchasedAt:
+          type: string
+          description: ISO date; defaults handled client-side
+        expiresAt:
+          type: [string, "null"]
+      required: [itemId, locationId, quantity, purchasedAt]
+    ShoppingListEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        itemId:
+          type: [string, "null"]
+        quantity:
+          type: [number, "null"]
+        storeId:
+          type: [string, "null"]
+        storeName:
+          type: [string, "null"]
+        source:
+          type: string
+          enum: [manual, auto, alert]
+        reason:
+          type: [string, "null"]
+          description: why this was suggested (e.g. "Running low in storage room", "You bought milk 10 days ago")
+        purchased:
+          type: boolean
+      required: [id, name, itemId, quantity, storeId, storeName, source, reason, purchased]
+    ShoppingListEntryInput:
+      type: object
+      properties:
+        name:
+          type: string
+        itemId:
+          type: [string, "null"]
+        quantity:
+          type: [number, "null"]
+        storeId:
+          type: [string, "null"]
+      required: [name]
+    InstacartShoppingListInput:
+      type: object
+      properties:
+        storeId:
+          type: [string, "null"]
+          description: Optional preferred store to include; null includes unassigned entries
+    ShoppingIntegrationStatus:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum: [instacart, kroger]
+        status:
+          type: string
+          enum: [available, setup_required, unavailable]
+        message:
+          type: string
+      required: [provider, status, message]
+    ShoppingIntegrationStatuses:
+      type: object
+      properties:
+        instacart:
+          $ref: "#/components/schemas/ShoppingIntegrationStatus"
+        kroger:
+          $ref: "#/components/schemas/ShoppingIntegrationStatus"
+      required: [instacart, kroger]
+    InstacartShoppingListResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [created, setup_required, unavailable, no_items, failed]
+        productsLinkUrl:
+          type: [string, "null"]
+        message:
+          type: string
+      required: [status, productsLinkUrl, message]
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [expiring, low_stock, rebuy]
+        severity:
+          type: string
+          enum: [info, warning, urgent]
+        message:
+          type: string
+        itemId:
+          type: [string, "null"]
+        itemName:
+          type: [string, "null"]
+        locationName:
+          type: [string, "null"]
+      required: [id, type, severity, message, itemId, itemName, locationName]
+    ItemEstimate:
+      type: object
+      properties:
+        itemId:
+          type: string
+        itemName:
+          type: string
+        locationName:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        dailyUsage:
+          type: [number, "null"]
+        daysRemaining:
+          type: [number, "null"]
+          description: estimated days until this item runs out, from past usage
+      required: [itemId, itemName, locationName, quantity, unit, dailyUsage, daysRemaining]
+    Summary:
+      type: object
+      properties:
+        totalItems:
+          type: number
+        totalStockEntries:
+          type: number
+        expiringSoonCount:
+          type: number
+        lowStockCount:
+          type: number
+        shoppingListCount:
+          type: number
+        estimates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemEstimate"
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+      required: [totalItems, totalStockEntries, expiringSoonCount, lowStockCount, shoppingListCount, estimates, alerts]

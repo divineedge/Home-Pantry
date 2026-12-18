@@ -1,0 +1,4 @@
+- [React Query invalidation](query-invalidation.md) — always invalidate with the generated getXQueryKey() helpers; hand-written string keys silently never match.
+- [Expo web Link crash](expo-web-link-crash.md) — Link asChild + Pressable with a style array crashes on web; use router.push or flatten styles.
+- [Metro stale bundle after codegen](metro-stale-bundle.md) — restart Expo + fresh reload after api-client codegen; stale bundles make buttons silently no-op.
+- [Clerk test sign-in](clerk-test-signin.md) — sign-in tickets / backend sessions for test users; never drive the Clerk UI (Turnstile).
